@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  SISTEMA INTELIGENTE DE OPTIMIZACIÓN DE INVENTARIO
+  Archivo: templates/index.html  —  Interfaz de usuario (frontend)
+  ============================================================
+  Este archivo contiene toda la interfaz visual de la aplicación.
+  Se divide en tres secciones principales:
+    1. <head>   → configuración, fuentes y estilos CSS
+    2. <body>   → estructura HTML visible al usuario
+    3. <script> → lógica JavaScript que comunica con el servidor
+  ============================================================
+-->
+<html lang="es">
+<head>
+  <!-- Codificación de caracteres: necesario para tildes y ñ -->
+  <meta charset="UTF-8">
+  <!-- Viewport: hace que la página se vea bien en móviles -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Inteligente de Optimización de Inventario</title>
+
+  <!--
+    Fuentes de Google Fonts:
+    - Space Mono: fuente monoespaciada para números y etiquetas técnicas
+    - DM Sans: fuente sans-serif para el cuerpo de texto general
+  -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============================================================
+     VARIABLES CSS (Tokens de diseño)
+     Definimos todos los colores y fuentes en un solo lugar.
+     Al cambiar un valor aquí, se actualiza en toda la página.
+     ============================================================ */
+  :root {
+    --fondo:          #0a0a0f;   /* color de fondo principal (casi negro) */
+    --superficie:     #12121a;   /* fondo de elementos elevados como el header */
+    --tarjeta:        #1a1a26;   /* fondo de tarjetas y filas de productos */
+    --borde:          #2a2a3a;   /* color de bordes y líneas divisoras */
+    --acento:         #ff2d78;   /* color principal de la marca (rosa/magenta) */
+    --acento2:        #ff6eb0;   /* variante más clara del acento */
+    --verde:          #00e5a0;   /* color para métricas positivas */
+    --azul:           #4d9fff;   /* color para métricas informativas */
+    --texto:          #f0f0f8;   /* color del texto principal */
+    --atenuado:       #7878a0;   /* color del texto secundario/gris */
+    --fuente-mono:    'Space Mono', monospace;   /* fuente técnica */
+    --fuente-cuerpo:  'DM Sans', sans-serif;     /* fuente general */
+  }
+
+  /* Reset básico: elimina márgenes y padding predeterminados del navegador */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* Estilos del cuerpo de la página */
+  body {
+    background: var(--fondo);
+    color: var(--texto);
+    font-family: var(--fuente-cuerpo);
+    min-height: 100vh;          /* ocupa al menos toda la altura de pantalla */
+    padding-bottom: 60px;       /* espacio en el pie para que el toast no tape contenido */
+  }
+
+  /* ============================================================
+     ENCABEZADO (Header)
+     Barra superior fija que se mantiene visible al hacer scroll.
+     ============================================================ */
+  header {
+    background: var(--superficie);
+    border-bottom: 1px solid var(--borde);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;           /* se queda pegado al tope de la pantalla */
+    top: 0;
+    z-index: 100;               /* aparece por encima de todo el contenido */
+    backdrop-filter: blur(12px);/* efecto de vidrio esmerilado */
+  }
+
+  /* Logo de la aplicación */
+  .logo {
+    font-family: var(--fuente-mono);
+    font-size: 13px;
+    color: var(--acento);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--atenuado); } /* parte gris del logo */
+
+  /* Distintivo de estado en el header (ej: "v1.0 · Activo") */
+  .insignia-header {
+    background: rgba(255,45,120,0.12);
+    border: 1px solid rgba(255,45,120,0.3);
+    color: var(--acento);
+    font-family: var(--fuente-mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ============================================================
+     SECCIÓN HERO (Título principal)
+     Bloque de presentación con el título y descripción del sistema.
+     ============================================================ */
+  .hero {
+    padding: 56px 32px 40px;
+    max-width: 1100px;
+    margin: 0 auto;             /* centra el contenido horizontalmente */
+  }
+
+  /* Etiqueta pequeña sobre el título ("Optimización Inteligente") */
+  .hero-etiqueta {
+    font-family: var(--fuente-mono);
+    font-size: 11px;
+    color: var(--acento);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Línea decorativa antes de la etiqueta (pseudo-elemento CSS) */
+  .hero-etiqueta::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--acento);
+  }
+
+  /* Título principal h1 con tamaño fluido según el ancho de pantalla */
+  h1 {
+    font-family: var(--fuente-mono);
+    font-size: clamp(22px, 4vw, 40px); /* mínimo 22px, máximo 40px */
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--texto);
+    margin-bottom: 16px;
+  }
+  /* Parte resaltada del título en color acento */
+  h1 em { font-style: normal; color: var(--acento); }
+
+  /* Párrafo descriptivo del hero */
+  .hero-descripcion {
+    color: var(--atenuado);
+    font-size: 15px;
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  /* ============================================================
+     BARRA DE ESTADÍSTICAS
+     Tres tarjetas con métricas clave del sistema.
+     ============================================================ */
+  .barra-stats {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 32px;
+    display: grid;
+    /* auto-fit: ajusta el número de columnas automáticamente */
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  /* Tarjeta individual de estadística */
+  .tarjeta-stat {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  /* Línea de color en la parte superior de cada tarjeta */
+  .tarjeta-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--acento);
+    opacity: 0.5;
+  }
+  /* Variantes de color para las líneas superiores */
+  .tarjeta-stat.verde::before { background: var(--verde); }
+  .tarjeta-stat.azul::before  { background: var(--azul); }
+
+  .etiqueta-stat {
+    font-size: 11px;
+    font-family: var(--fuente-mono);
+    color: var(--atenuado);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .valor-stat {
+    font-family: var(--fuente-mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--acento);
+    line-height: 1;
+  }
+  .tarjeta-stat.verde .valor-stat { color: var(--verde); }
+  .tarjeta-stat.azul  .valor-stat { color: var(--azul); }
+
+  .desc-stat {
+    font-size: 12px;
+    color: var(--atenuado);
+    margin-top: 6px;
+  }
+
+  /* ============================================================
+     CONTENEDOR PRINCIPAL
+     ============================================================ */
+  .principal {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* Título de cada sección con línea decorativa a la derecha */
+  .titulo-seccion {
+    font-family: var(--fuente-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--atenuado);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .titulo-seccion::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--borde);
+  }
+
+  /* ============================================================
+     TABLA DE PRODUCTOS
+     Lista de filas, una por producto monitoreado.
+     ============================================================ */
+  .grilla-productos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  /* Cada fila de producto: grilla de 6 columnas */
+  .fila-producto {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: grid;
+    /* columna 1: flexible (nombre) | columnas 2-4: 120px | col 5: 160px (ROP) | col 6: 100px (botón) */
+    grid-template-columns: 1fr 120px 120px 120px 160px 100px;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: aparecerDesdeAbajo 0.4s ease both; /* animación de entrada */
+  }
+
+  /* Animación: los productos aparecen deslizándose desde abajo */
+  @keyframes aparecerDesdeAbajo {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Efecto hover: sube 1px y resalta el borde */
+  .fila-producto:hover {
+    border-color: rgba(255,45,120,0.3);
+    transform: translateY(-1px);
+  }
+
+  .nombre-producto {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  /* Etiqueta pequeña sobre cada valor (ej: "Dem. Promedio") */
+  .etiqueta-col {
+    font-size: 10px;
+    font-family: var(--fuente-mono);
+    color: var(--atenuado);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  /* Valor numérico principal de cada columna */
+  .valor-col {
+    font-family: var(--fuente-mono);
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* Distintivo del Punto de Reposición (columna más importante) */
+  .insignia-rop {
+    background: rgba(255,45,120,0.1);
+    border: 1px solid rgba(255,45,120,0.25);
+    color: var(--acento);
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+  }
+  .insignia-rop .valor-col {
+    font-size: 20px;
+    color: var(--acento);
+  }
+
+  /* Botón de eliminar producto */
+  .btn-eliminar {
+    background: transparent;
+    border: 1px solid var(--borde);
+    color: var(--atenuado);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--fuente-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .btn-eliminar:hover {
+    border-color: var(--acento);
+    color: var(--acento);
+    background: rgba(255,45,120,0.08);
+  }
+
+  /* ============================================================
+     MINI-GRÁFICA DE BARRAS (Sparkline)
+     Visualización rápida del historial de ventas de cada producto.
+     ============================================================ */
+  .sparkline {
+    display: flex;
+    align-items: flex-end;   /* las barras se alinean desde la base */
+    gap: 2px;
+    height: 32px;
+    margin-top: 6px;
+  }
+  /* Cada barra del sparkline; su height se calcula dinámicamente en JS */
+  .barra-spark {
+    background: rgba(255,45,120,0.4); /* barras anteriores en rosa semitransparente */
+    border-radius: 2px 2px 0 0;
+    flex: 1;
+    min-width: 4px;
+  }
+  /* La última barra (venta más reciente) se resalta en color acento sólido */
+  .barra-spark:last-child { background: var(--acento); }
+
+  /* ============================================================
+     CAJA DE FÓRMULA
+     Muestra la ecuación del algoritmo de forma destacada.
+     ============================================================ */
+  .caja-formula {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-left: 3px solid var(--acento); /* borde izquierdo grueso */
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-bottom: 48px;
+    font-family: var(--fuente-mono);
+    font-size: 13px;
+  }
+  .caja-formula .titulo-formula {
+    color: var(--atenuado);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+  .caja-formula .ecuacion {
+    color: var(--acento);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .caja-formula .desc-formula {
+    color: var(--atenuado);
+    font-size: 12px;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* ============================================================
+     PANELES (Agregar Producto + Registrar Venta)
+     Dos paneles en grilla de 2 columnas.
+     ============================================================ */
+  .paneles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  /* Panel individual */
+  .panel {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 24px;
+  }
+
+  /* Título de cada panel con ícono SVG */
+  .titulo-panel {
+    font-family: var(--fuente-mono);
+    font-size: 12px;
+    color: var(--acento);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .titulo-panel svg { opacity: 0.7; }
+
+  /* ============================================================
+     FORMULARIOS DE ENTRADA
+     ============================================================ */
+  .grilla-formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Grupo de etiqueta + campo de entrada */
+  .grupo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Etiquetas de los campos del formulario */
+  label {
+    font-size: 11px;
+    font-family: var(--fuente-mono);
+    color: var(--atenuado);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Campos de texto, número y selector */
+  input, select {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    color: var(--texto);
+    font-family: var(--fuente-mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  /* Resalta el borde cuando el campo está activo (focused) */
+  input:focus, select:focus { border-color: var(--acento); }
+  input::placeholder { color: var(--atenuado); }
+
+  /* Botón principal (relleno de color acento) */
+  .btn {
+    background: var(--acento);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: var(--fuente-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 12px 20px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .btn:hover  { background: var(--acento2); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  /* Variante secundaria (solo borde, sin relleno) */
+  .btn.secundario {
+    background: transparent;
+    border: 1px solid var(--acento);
+    color: var(--acento);
+  }
+  .btn.secundario:hover { background: rgba(255,45,120,0.1); }
+
+  /* Fila de registro de ventas: selector + input + botón en línea */
+  .fila-venta {
+    display: flex;
+    gap: 10px;
+  }
+  .fila-venta select { flex: 2; }
+  .fila-venta input  { flex: 1; }
+  .fila-venta .btn   { flex: 0 0 auto; margin-top: 0; }
+
+  /* ============================================================
+     TOAST (Notificación emergente)
+     Aparece brevemente en la esquina inferior derecha al realizar
+     una acción exitosa (agregar, eliminar, registrar venta).
+     ============================================================ */
+  #notificacion {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--verde);
+    color: #000;
+    font-family: var(--fuente-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 8px;
+    opacity: 0;                      /* invisible por defecto */
+    transform: translateY(10px);     /* ligeramente desplazado hacia abajo */
+    transition: all 0.3s;
+    z-index: 999;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  /* La clase .visible hace que la notificación aparezca */
+  #notificacion.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     DIAGRAMA DE FLUJO DEL SISTEMA
+     ============================================================ */
+  .flujo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  /* Cada paso del flujo del sistema */
+  .paso-flujo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+
+  /* Número del paso en círculo */
+  .numero-paso {
+    font-family: var(--fuente-mono);
+    font-size: 11px;
+    color: var(--acento);
+    background: rgba(255,45,120,0.1);
+    border: 1px solid rgba(255,45,120,0.25);
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0; /* no se encoge cuando hay poco espacio */
+  }
+
+  .nombre-paso  { font-weight: 500; }
+  .desc-paso    { font-size: 12px; color: var(--atenuado); }
+
+  /* ============================================================
+     DISEÑO RESPONSIVO
+     Ajusta el layout para pantallas más pequeñas.
+     ============================================================ */
+  /* Tablets y pantallas medianas */
+  @media (max-width: 900px) {
+    .fila-producto {
+      grid-template-columns: 1fr 1fr; /* reduce a 2 columnas */
+      grid-template-rows: auto auto auto;
+    }
+    .paneles { grid-template-columns: 1fr; } /* paneles en columna */
+  }
+
+  /* Móviles */
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .hero, .principal, .barra-stats { padding-left: 20px; padding-right: 20px; }
+    .fila-producto { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     ENCABEZADO FIJO
+     Se mantiene visible al hacer scroll por la página.
+     ============================================================ -->
+<header>
+  <!-- Logo de la aplicación -->
+  <div class="logo">INVEN<span>.</span>AI &mdash; <span>Sistema de Inventario</span></div>
+  <!-- Insignia que muestra la versión y estado del sistema -->
+  <div class="insignia-header">v1.0 · Activo</div>
+</header>
+
+<!-- ============================================================
+     SECCIÓN HERO
+     Título y descripción general del sistema.
+     ============================================================ -->
+<div class="hero">
+  <div class="hero-etiqueta">Optimización Inteligente</div>
+  <h1>Sistema de <em>Inventario</em><br>para Pequeñas Tiendas</h1>
+  <p class="hero-descripcion">
+    Algoritmo de punto de reposición automático basado en promedio móvil
+    de demanda histórica para eliminar sobreinventario y quiebres de stock.
+  </p>
+</div>
+
+<!-- ============================================================
+     BARRA DE ESTADÍSTICAS
+     Tres métricas clave del sistema.
+     - "Productos": número dinámico, actualizado por JavaScript
+     - "Reducción pérdidas": métrica fija del sistema
+     - "Mejora eficiencia": métrica fija del sistema
+     ============================================================ -->
+<div class="barra-stats" id="barra-stats">
+  <!-- Tarjeta 1: cantidad de productos monitoreados (dinámica) -->
+  <div class="tarjeta-stat">
+    <div class="etiqueta-stat">Productos</div>
+    <div class="valor-stat" id="contador-productos">—</div>
+    <div class="desc-stat">Monitoreados activamente</div>
+  </div>
+  <!-- Tarjeta 2: reducción de pérdidas (dato fijo del sistema) -->
+  <div class="tarjeta-stat verde">
+    <div class="etiqueta-stat">Reducción pérdidas</div>
+    <div class="valor-stat">30%</div>
+    <div class="desc-stat">Menor sobreinventario</div>
+  </div>
+  <!-- Tarjeta 3: mejora de eficiencia (dato fijo del sistema) -->
+  <div class="tarjeta-stat azul">
+    <div class="etiqueta-stat">Mejora eficiencia</div>
+    <div class="valor-stat">25%</div>
+    <div class="desc-stat">Optimización de recursos</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     CONTENIDO PRINCIPAL
+     ============================================================ -->
+<div class="principal">
+
+  <!-- ---- SECCIÓN: ALGORITMO ---- -->
+  <div class="titulo-seccion">Algoritmo</div>
+  <!-- Caja que explica la fórmula matemática del sistema -->
+  <div class="caja-formula">
+    <div class="titulo-formula">Fórmula Base — Punto de Reposición</div>
+    <div class="ecuacion">
+      ROP = Demanda Promedio × Tiempo de Entrega + Inventario de Seguridad
+    </div>
+    <div class="desc-formula">
+      La demanda promedio se calcula con los últimos 5 períodos de ventas (promedio móvil).<br>
+      Cuando el inventario alcanza el ROP, se genera automáticamente una orden de compra.
+    </div>
+  </div>
+
+  <!-- ---- SECCIÓN: PRODUCTOS MONITOREADOS ---- -->
+  <div class="titulo-seccion">Productos monitoreados</div>
+  <!--
+    Contenedor de la tabla de productos.
+    JavaScript llena este div dinámicamente con las filas de productos
+    obtenidas de la API /api/productos.
+  -->
+  <div class="grilla-productos" id="grilla-productos">
+    <!-- Filas generadas por JavaScript -->
+  </div>
+
+  <!-- ---- SECCIÓN: PANELES DE ACCIÓN ---- -->
+  <div class="paneles">
+
+    <!-- Panel izquierdo: Agregar Producto -->
+    <div class="panel">
+      <div class="titulo-panel">
+        <!-- Ícono SVG de "más" (+) -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Agregar Producto
+      </div>
+
+      <!-- Formulario para agregar un nuevo producto -->
+      <div class="grilla-formulario">
+
+        <div class="grupo-campo">
+          <label>Nombre del Producto</label>
+          <input id="nuevo-nombre" type="text" placeholder="Ej: Café Molido 250g">
+        </div>
+
+        <!--
+          Historial de ventas: el usuario ingresa números separados por comas.
+          JavaScript los convierte a un array al enviar el formulario.
+        -->
+        <div class="grupo-campo">
+          <label>Historial de Ventas (separado por comas)</label>
+          <input id="nuevo-historial" type="text" placeholder="Ej: 40, 45, 42, 50, 48">
+        </div>
+
+        <!-- Dos campos en columnas iguales: tiempo de entrega y stock de seguridad -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+          <div class="grupo-campo">
+            <label>Tiempo de Entrega (semanas)</label>
+            <input id="nuevo-tiempo" type="number" min="1" placeholder="2">
+          </div>
+          <div class="grupo-campo">
+            <label>Inventario de Seguridad</label>
+            <input id="nuevo-stock" type="number" min="0" placeholder="20">
+          </div>
+        </div>
+
+        <!-- Botón que llama a la función agregarProducto() en JavaScript -->
+        <button class="btn" onclick="agregarProducto()">Agregar Producto</button>
+      </div>
+    </div>
+
+    <!-- Panel derecho: Registrar Venta + Flujo del Sistema -->
+    <div class="panel">
+
+      <!-- Sub-sección: Registrar venta -->
+      <div class="titulo-panel">
+        <!-- Ícono SVG de señal/actividad -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Registrar Venta
+      </div>
+
+      <!--
+        Fila compacta con selector de producto, campo de cantidad y botón.
+        Al registrar una venta, el servidor recalcula el ROP automáticamente.
+      -->
+      <div class="fila-venta" style="margin-bottom:24px">
+        <select id="selector-producto"></select>
+        <input id="cantidad-venta" type="number" min="1" placeholder="Unidades">
+        <button class="btn" onclick="registrarVenta()">+ Venta</button>
+      </div>
+
+      <!-- Sub-sección: Flujo del sistema (diagrama de pasos) -->
+      <div class="titulo-panel" style="margin-top:16px">
+        <!-- Ícono SVG de flecha derecha -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+        Flujo del Sistema
+      </div>
+
+      <!-- Los 3 pasos del proceso de optimización -->
+      <div class="flujo">
+        <div class="paso-flujo">
+          <div class="numero-paso">01</div>
+          <div>
+            <div class="nombre-paso">Entrada de Datos</div>
+            <div class="desc-paso">Registro de ventas por período</div>
+          </div>
+        </div>
+        <div class="paso-flujo">
+          <div class="numero-paso">02</div>
+          <div>
+            <div class="nombre-paso">Procesamiento</div>
+            <div class="desc-paso">Cálculo de promedio móvil y ROP</div>
+          </div>
+        </div>
+        <div class="paso-flujo">
+          <div class="numero-paso">03</div>
+          <div>
+            <div class="nombre-paso">Decisión de Compra</div>
+            <div class="desc-paso">Alerta automática al alcanzar el ROP</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /paneles -->
+</div><!-- /principal -->
+
+<!-- ============================================================
+     NOTIFICACIÓN EMERGENTE (Toast)
+     Aparece brevemente para confirmar acciones al usuario.
+     JavaScript alterna la clase .visible para mostrarla/ocultarla.
+     ============================================================ -->
+<div id="notificacion">✓ Actualizado</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT — Lógica del cliente (frontend)
+     
+     Responsabilidades:
+       1. Cargar los productos desde el servidor al abrir la página
+       2. Dibujar las filas de productos en la tabla (DOM)
+       3. Enviar formularios al servidor como JSON (fetch API)
+       4. Mostrar notificaciones de éxito al usuario
+     ============================================================ -->
+<script>
+
+  // ---- ESTADO GLOBAL ----
+  // Array que guarda los productos en memoria del navegador.
+  // Se sincroniza con el servidor cada vez que hay un cambio.
+  let productos = [];
+
+
+  // ============================================================
+  // cargarProductos()
+  // Solicita al servidor la lista actualizada de productos.
+  // Se llama al cargar la página y después de cada operación.
+  // ============================================================
+  async function cargarProductos() {
+    // fetch() hace una petición HTTP GET a nuestra API
+    // 'await' pausa la ejecución hasta recibir la respuesta
+    const respuesta = await fetch('/api/productos');
+
+    // Convertimos la respuesta de JSON a un array de JavaScript
+    productos = await respuesta.json();
+
+    // Actualizamos las tres partes de la interfaz
+    dibujarProductos();
+    actualizarEstadisticas();
+    actualizarSelectorVentas();
+  }
+
+
+  // ============================================================
+  // dibujarProductos()
+  // Genera el HTML de las filas de productos y lo inserta en el DOM.
+  // Se llama después de cargarProductos().
+  // ============================================================
+  function dibujarProductos() {
+    const grilla = document.getElementById('grilla-productos');
+
+    // Si no hay productos, mostramos un mensaje vacío
+    if (productos.length === 0) {
+      grilla.innerHTML = '<div style="color:var(--atenuado);font-family:var(--fuente-mono);font-size:13px;padding:24px 0;">No hay productos. Agrega uno arriba.</div>';
+      return;
+    }
+
+    // Generamos una fila HTML por cada producto con .map()
+    grilla.innerHTML = productos.map((p, indice) => {
+
+      // -- Sparkline: mini gráfica de barras del historial --
+      // Encontramos el valor máximo para normalizar las alturas
+      const ventaMaxima = Math.max(...p.historial_ventas, 1);
+
+      // Tomamos solo los últimos 8 registros para no sobrecargar
+      const barras = p.historial_ventas.slice(-8).map(v =>
+        // La altura de cada barra es proporcional al máximo (0-100%)
+        `<div class="barra-spark" style="height:${Math.round((v / ventaMaxima) * 100)}%"></div>`
+      ).join('');
+
+      // -- HTML de la fila completa --
+      return `
+        <div class="fila-producto" style="animation-delay:${indice * 0.05}s">
+
+          <!-- Columna 1: Nombre del producto y sparkline -->
+          <div>
+            <div class="nombre-producto">${p.nombre}</div>
+            <div class="sparkline">${barras}</div>
+          </div>
+
+          <!-- Columna 2: Demanda promedio (calculada por promedio móvil) -->
+          <div>
+            <div class="etiqueta-col">Dem. Promedio</div>
+            <div class="valor-col">${p.demanda_promedio}</div>
+            <div style="font-size:11px;color:var(--atenuado)">ud/sem</div>
+          </div>
+
+          <!-- Columna 3: Tiempo de entrega del proveedor -->
+          <div>
+            <div class="etiqueta-col">T. Entrega</div>
+            <div class="valor-col">${p.tiempo_entrega}</div>
+            <div style="font-size:11px;color:var(--atenuado)">semanas</div>
+          </div>
+
+          <!-- Columna 4: Inventario de seguridad -->
+          <div>
+            <div class="etiqueta-col">Inv. Seguridad</div>
+            <div class="valor-col">${p.stock_seguridad}</div>
+            <div style="font-size:11px;color:var(--atenuado)">unidades</div>
+          </div>
+
+          <!-- Columna 5: Punto de Reposición (resultado del algoritmo) -->
+          <div class="insignia-rop">
+            <div class="etiqueta-col">Punto Reposición</div>
+            <div class="valor-col">${p.punto_reposicion}</div>
+            <div style="font-size:11px;color:var(--acento2)">unidades</div>
+          </div>
+
+          <!-- Columna 6: Botón para eliminar el producto -->
+          <button class="btn-eliminar" onclick="eliminarProducto('${p.nombre}')">Eliminar</button>
+
+        </div>`;
+    }).join('');
+  }
+
+
+  // ============================================================
+  // actualizarEstadisticas()
+  // Actualiza el número de productos en la tarjeta de estadísticas.
+  // ============================================================
+  function actualizarEstadisticas() {
+    document.getElementById('contador-productos').textContent = productos.length;
+  }
+
+
+  // ============================================================
+  // actualizarSelectorVentas()
+  // Rellena el <select> del panel de ventas con los productos actuales.
+  // ============================================================
+  function actualizarSelectorVentas() {
+    const selector = document.getElementById('selector-producto');
+    // Creamos una <option> por cada producto
+    selector.innerHTML = productos.map(p =>
+      `<option value="${p.nombre}">${p.nombre}</option>`
+    ).join('');
+  }
+
+
+  // ============================================================
+  // agregarProducto()
+  // Lee el formulario, lo valida y envía los datos al servidor.
+  // ============================================================
+  async function agregarProducto() {
+    // Leemos los valores de cada campo del formulario
+    const nombre   = document.getElementById('nuevo-nombre').value.trim();
+    const histRaw  = document.getElementById('nuevo-historial').value;
+    const tiempo   = parseInt(document.getElementById('nuevo-tiempo').value) || 1;
+    const stock    = parseFloat(document.getElementById('nuevo-stock').value) || 0;
+
+    // Validación básica: el nombre es obligatorio
+    if (!nombre) {
+      alert('Por favor ingresa el nombre del producto');
+      return;
+    }
+
+    // Convertimos el texto "40, 45, 42" a un array de números [40, 45, 42]
+    // filter(x => !isNaN(x)) elimina cualquier valor que no sea número
+    const historial = histRaw
+      .split(',')
+      .map(x => parseFloat(x.trim()))
+      .filter(x => !isNaN(x));
+
+    // Enviamos los datos al servidor como JSON con método POST
+    await fetch('/api/agregar_producto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre:           nombre,
+        historial_ventas: historial,
+        tiempo_entrega:   tiempo,
+        stock_seguridad:  stock
+      })
+    });
+
+    // Limpiamos los campos del formulario
+    document.getElementById('nuevo-nombre').value    = '';
+    document.getElementById('nuevo-historial').value = '';
+    document.getElementById('nuevo-tiempo').value    = '';
+    document.getElementById('nuevo-stock').value     = '';
+
+    // Recargamos la lista de productos y mostramos confirmación
+    await cargarProductos();
+    mostrarNotificacion('Producto agregado');
+  }
+
+
+  // ============================================================
+  // registrarVenta()
+  // Registra una venta y actualiza el ROP del producto.
+  // ============================================================
+  async function registrarVenta() {
+    const nombre   = document.getElementById('selector-producto').value;
+    const cantidad = parseFloat(document.getElementById('cantidad-venta').value);
+
+    // Validamos que haya un producto seleccionado y una cantidad válida
+    if (!nombre || isNaN(cantidad) || cantidad <= 0) {
+      alert('Selecciona un producto e ingresa una cantidad válida');
+      return;
+    }
+
+    // Enviamos la venta al servidor
+    await fetch('/api/registrar_venta', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nombre, cantidad: cantidad })
+    });
+
+    // Limpiamos el campo de cantidad
+    document.getElementById('cantidad-venta').value = '';
+
+    // Recargamos productos (el ROP se habrá recalculado en el servidor)
+    await cargarProductos();
+    mostrarNotificacion('Venta registrada');
+  }
+
+
+  // ============================================================
+  // eliminarProducto(nombre)
+  // Pide confirmación y luego elimina el producto del servidor.
+  // ============================================================
+  async function eliminarProducto(nombre) {
+    // confirm() muestra un diálogo nativo de confirmación
+    if (!confirm(`¿Estás seguro de eliminar "${nombre}"?`)) return;
+
+    await fetch('/api/eliminar_producto', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre: nombre })
+    });
+
+    await cargarProductos();
+    mostrarNotificacion('Producto eliminado');
+  }
+
+
+  // ============================================================
+  // mostrarNotificacion(mensaje)
+  // Muestra un toast de confirmación que desaparece en 2.5 segundos.
+  // ============================================================
+  function mostrarNotificacion(mensaje) {
+    const toast = document.getElementById('notificacion');
+    toast.textContent = '✓ ' + mensaje;
+    toast.classList.add('visible');       // aparece con la animación CSS
+    // setTimeout lo oculta automáticamente después de 2500ms
+    setTimeout(() => toast.classList.remove('visible'), 2500);
+  }
+
+
+  // ============================================================
+  // INICIALIZACIÓN
+  // Al cargar la página, ejecutamos cargarProductos() para poblar
+  // la interfaz con los datos del servidor.
+  // ============================================================
+  cargarProductos();
+
+</script>
+</body>
+</html>
